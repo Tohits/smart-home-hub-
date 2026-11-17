@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-home-v1.5.0';
+const CACHE_NAME = 'smart-home-v1.5.1';
 
 const STATIC_ASSETS = [
   '/',
@@ -6,7 +6,9 @@ const STATIC_ASSETS = [
   '/manifest.webmanifest',
   '/assets/favicon.ico',
   '/assets/icon-192.png',
-  '/assets/icon-512.png'
+  '/assets/icon-512.png',
+  '/assets/icon-192-maskable.png',
+  '/assets/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -61,7 +63,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Push Notification Handler with Spam Prevention (Unique Tag & Renotify)
+// Push Notification Handler with Absolute HTTPS Icon & Badge Resolution
 self.addEventListener('push', (event) => {
   let data = { title: 'Smart Home Hub', body: 'New alert from your Smart Home Hub', icon: '/assets/icon-192.png' };
   try {
@@ -73,11 +75,19 @@ self.addEventListener('push', (event) => {
   }
 
   const notificationTag = 'shh-alert-' + Date.now();
+  const origin = self.location.origin;
+
+  let iconUrl = data.icon || '/assets/icon-192.png';
+  if (!iconUrl.startsWith('http://') && !iconUrl.startsWith('https://')) {
+    iconUrl = new URL(iconUrl, origin).href;
+  }
+
+  const badgeUrl = new URL('/assets/icon-192-maskable.png', origin).href;
 
   const options = {
     body: data.body,
-    icon: data.icon || '/assets/icon-192.png',
-    badge: '/assets/icon-192.png',
+    icon: iconUrl,
+    badge: badgeUrl,
     tag: notificationTag,
     renotify: true,
     vibrate: [150, 50, 150],

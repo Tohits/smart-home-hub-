@@ -59,7 +59,10 @@ try {
   console.error('[WebPush] VAPID configuration notice:', err.message);
 }
 
-async function sendNotificationToAll(title, body, icon = '/assets/icon-192.png', quietHoursAllowed = true) {
+const PUBLIC_FRONTEND_URL = process.env.FRONTEND_URL || 'https://smart-home-hub-omega.vercel.app';
+const DEFAULT_ICON_URL = `${PUBLIC_FRONTEND_URL}/assets/icon-192.png`;
+
+async function sendNotificationToAll(title, body, icon = DEFAULT_ICON_URL, quietHoursAllowed = true) {
   try {
     let subscriptions = [];
     try {
@@ -82,7 +85,8 @@ async function sendNotificationToAll(title, body, icon = '/assets/icon-192.png',
       return;
     }
 
-    const payload = JSON.stringify({ title, body, icon, timestamp: Date.now() });
+    const resolvedIcon = (icon && icon.startsWith('http')) ? icon : DEFAULT_ICON_URL;
+    const payload = JSON.stringify({ title, body, icon: resolvedIcon, timestamp: Date.now() });
 
     console.log(`[WebPush] Dispatching notification "${title}" to ${subscriptions.length} subscribers...`);
 
