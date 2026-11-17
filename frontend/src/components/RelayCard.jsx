@@ -27,8 +27,20 @@ export default function RelayCard({ relay, onToggle, onUpdateRelay, backendUrl, 
   const [name, setName] = useState(relay.name);
   const [iconKey, setIconKey] = useState(relay.icon || 'power');
 
+  // Keep input fields in sync when relay prop updates
+  React.useEffect(() => {
+    setName(relay.name);
+    setIconKey(relay.icon || 'power');
+  }, [relay.name, relay.icon]);
+
   const IconComponent = ICON_MAP[iconKey] || Power;
   const isOn = relay.state;
+
+  const handleStartEdit = () => {
+    setName(relay.name);
+    setIconKey(relay.icon || 'power');
+    setIsEditing(true);
+  };
 
   const handleSave = async () => {
     try {
@@ -66,7 +78,7 @@ export default function RelayCard({ relay, onToggle, onUpdateRelay, backendUrl, 
         <div className="flex items-center gap-2">
           {!isEditing && (
             <button
-              onClick={() => setIsEditing(true)}
+              onClick={handleStartEdit}
               className={`p-1.5 transition ${isDayMode ? 'text-slate-400 hover:text-slate-600' : 'text-gray-500 hover:text-gray-300'}`}
               title="Edit Name & Icon"
             >

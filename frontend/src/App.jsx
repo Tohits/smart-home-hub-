@@ -186,6 +186,14 @@ export default function App() {
         );
       });
 
+      socket.on('relay:metadata', (data) => {
+        setRelays((prevRelays) =>
+          prevRelays.map((r) =>
+            r.channel === data.channel ? { ...r, name: data.name, icon: data.icon } : r
+          )
+        );
+      });
+
       socket.on('ota:status', (data) => {
         setOtaStatus(data.status);
       });

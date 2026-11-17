@@ -169,6 +169,11 @@ app.put('/api/relays/:id', authenticateToken, async (req, res) => {
       'UPDATE relays SET name = $1, icon = $2, updated_at = CURRENT_TIMESTAMP WHERE channel = $3 OR id = $4',
       [name, icon, channelNum, relayId]
     );
+
+    if (io) {
+      io.emit('relay:metadata', { channel: channelNum, name, icon });
+    }
+
     res.json({ success: true, channel: channelNum, name, icon });
   } catch (err) {
     console.error('[DB] Relay update error:', err.message);
