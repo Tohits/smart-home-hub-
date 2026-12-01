@@ -71,7 +71,12 @@ self.addEventListener('push', (event) => {
       data = event.data.json();
     }
   } catch (e) {
-    console.error('[ServiceWorker] Push data parse error', e);
+    console.error('[ServiceWorker] Push data parse error, falling back to text:', e);
+    try {
+      if (event.data) {
+        data = { title: 'Smart Home Hub', body: event.data.text() };
+      }
+    } catch (err) {}
   }
 
   const notificationTag = 'shh-alert-' + Date.now();
@@ -85,7 +90,7 @@ self.addEventListener('push', (event) => {
   const badgeUrl = new URL('/assets/icon-192-maskable.png', origin).href;
 
   const options = {
-    body: data.body,
+    body: data.body || 'New alert received',
     icon: iconUrl,
     badge: badgeUrl,
     tag: notificationTag,
@@ -97,8 +102,18 @@ self.addEventListener('push', (event) => {
     ]
   };
 
+  const notificationTitle = data.title || 'Smart Home Hub';
+
   event.waitUntil(
-    self.registration.showNotification(data.title, options)
+    self.registration.showNotification(notificationTitle, options)
+      .catch((err) => {
+        console.warn('[ServiceWorker] showNotification with full options failed, retrying with fallback options:', err);
+        return self.registration.showNotification(notificationTitle, {
+          body: data.body || 'New alert received',
+          icon: iconUrl,
+          tag: notificationTag
+        });
+      })
   );
 });
 

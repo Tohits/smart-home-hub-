@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { DownloadCloud, FileUp, CheckCircle2, ShieldCheck, HardDrive } from 'lucide-react';
 import axios from 'axios';
 
-export default function OtaManager({ otaStatus, isDayMode }) {
+export default function OtaManager({ otaStatus, isDayMode, backendUrl }) {
   const [url, setUrl] = useState('');
   const [size, setSize] = useState('');
   const [sha256, setSha256] = useState('');
@@ -10,6 +10,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
   const [uploading, setUploading] = useState(false);
   const [dispatching, setDispatching] = useState(false);
   const [resultMsg, setResultMsg] = useState('');
+
+  const getBaseUrl = () => backendUrl || 'https://smart-home-backend-16eu.onrender.com';
 
   // Handle Local .bin File Selection & Hash Calculation
   const handleFileSelect = async (e) => {
@@ -39,8 +41,9 @@ export default function OtaManager({ otaStatus, isDayMode }) {
       setUploading(true);
       setResultMsg('Uploading firmware .bin file to server...');
 
+      const baseUrl = getBaseUrl();
       const arrayBuffer = await selectedFile.arrayBuffer();
-      const uploadRes = await axios.post('/api/system/ota-upload', arrayBuffer, {
+      const uploadRes = await axios.post(`${baseUrl}/api/system/ota-upload`, arrayBuffer, {
         headers: { 'Content-Type': 'application/octet-stream' }
       });
 
@@ -50,7 +53,7 @@ export default function OtaManager({ otaStatus, isDayMode }) {
       setResultMsg('Firmware uploaded! Dispatching OTA broadcast over MQTT...');
 
       // Dispatch OTA command
-      const res = await axios.post('/api/system/ota', {
+      const res = await axios.post(`${baseUrl}/api/system/ota`, {
         deviceId: 'nodemcu_home_1',
         url: uploadedUrl,
         size: selectedFile.size,
@@ -73,7 +76,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
     try {
       setDispatching(true);
       setResultMsg('');
-      const res = await axios.post('/api/system/ota', {
+      const baseUrl = getBaseUrl();
+      const res = await axios.post(`${baseUrl}/api/system/ota`, {
         deviceId: 'nodemcu_home_1',
         url,
         size: size ? parseInt(size, 10) : 0,
@@ -88,8 +92,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
   };
 
   return (
-    <div className={`border rounded-2xl p-5 shadow-xl transition-colors duration-300 ${
-      isDayMode ? 'bg-white border-slate-200' : 'bg-gray-900 border-gray-800'
+    <div className={`border rounded-3xl p-6 shadow-2xl backdrop-blur-xl transition-all duration-300 ${
+      isDayMode ? 'bg-white/70 border-white/80 shadow-slate-200/50' : 'bg-slate-900/60 border-white/10 shadow-black/50'
     }`}>
       <div className="flex items-center gap-2 mb-4">
         <DownloadCloud className="w-5 h-5 text-purple-500" />
@@ -99,8 +103,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
       </div>
 
       {otaStatus && (
-        <div className={`mb-4 p-3 rounded-xl flex items-center gap-2 text-xs border ${
-          isDayMode ? 'bg-purple-50 border-purple-200 text-purple-700' : 'bg-purple-950/40 border-purple-500/30 text-purple-300'
+        <div className={`mb-4 p-3 rounded-2xl flex items-center gap-2 text-xs border backdrop-blur-md ${
+          isDayMode ? 'bg-purple-50/80 border-purple-200 text-purple-700' : 'bg-purple-950/40 border-purple-500/30 text-purple-300'
         }`}>
           <CheckCircle2 className="w-4 h-4 text-purple-500" />
           <span>Live Device OTA Status: <b>{otaStatus}</b></span>
@@ -108,18 +112,18 @@ export default function OtaManager({ otaStatus, isDayMode }) {
       )}
 
       {/* Local .bin File Upload Section */}
-      <div className={`mb-6 p-4 rounded-xl border ${
-        isDayMode ? 'bg-slate-50 border-slate-200' : 'bg-gray-950/80 border-gray-800'
+      <div className={`mb-6 p-4 rounded-2xl border backdrop-blur-md ${
+        isDayMode ? 'bg-white/50 border-white/80 shadow-sm' : 'bg-slate-950/40 border-white/5 shadow-inner'
       }`}>
         <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-purple-500 uppercase tracking-wider">
           <HardDrive className="w-4 h-4" /> Direct File Picker (Arduino IDE .bin)
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 mt-3">
-          <label className={`w-full sm:w-auto flex items-center justify-center gap-2 border text-xs font-semibold py-2.5 px-4 rounded-xl cursor-pointer transition ${
+          <label className={`w-full sm:w-auto flex items-center justify-center gap-2 border text-xs font-semibold py-2.5 px-4 rounded-xl cursor-pointer backdrop-blur-md transition ${
             isDayMode
-              ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
-              : 'bg-gray-800 hover:bg-gray-700 text-gray-200 border-gray-700'
+              ? 'bg-white/80 hover:bg-white text-slate-700 border-white/80 shadow-sm'
+              : 'bg-slate-800/80 hover:bg-slate-700 text-gray-200 border-white/10 shadow-md'
           }`}>
             <FileUp className="w-4 h-4 text-purple-500" />
             <span>Browse .bin File</span>
@@ -130,7 +134,7 @@ export default function OtaManager({ otaStatus, isDayMode }) {
             <button
               onClick={handleUploadAndDispatch}
               disabled={uploading}
-              className="w-full sm:w-auto flex-1 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2"
+              className="w-full sm:w-auto flex-1 bg-purple-600/90 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-semibold py-2.5 px-4 rounded-xl backdrop-blur-md transition shadow-lg shadow-purple-600/20 border border-purple-400/30 flex items-center justify-center gap-2"
             >
               <DownloadCloud className="w-4 h-4" />
               {uploading ? 'Uploading & Deploying...' : 'Upload & Send OTA Update'}
@@ -140,8 +144,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
       </div>
 
       {/* Manual URL Form */}
-      <form onSubmit={handleDispatchOta} className={`space-y-3 p-4 rounded-xl border ${
-        isDayMode ? 'bg-slate-50 border-slate-200' : 'bg-gray-950/60 border-gray-800'
+      <form onSubmit={handleDispatchOta} className={`space-y-3 p-4 rounded-2xl border backdrop-blur-md ${
+        isDayMode ? 'bg-white/50 border-white/80 shadow-sm' : 'bg-slate-950/40 border-white/5 shadow-inner'
       }`}>
         <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${isDayMode ? 'text-slate-500' : 'text-gray-400'}`}>
           Or Enter Remote Firmware URL
@@ -156,8 +160,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
             placeholder="https://raw.githubusercontent.com/.../firmware.bin"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            className={`w-full border text-xs rounded-lg p-2.5 focus:outline-none focus:border-purple-500 ${
-              isDayMode ? 'bg-white border-slate-300 text-slate-900' : 'bg-gray-900 border-gray-700 text-white'
+            className={`w-full border text-xs rounded-xl p-2.5 focus:outline-none focus:border-purple-500 ${
+              isDayMode ? 'bg-white/80 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-700 text-white'
             }`}
           />
         </div>
@@ -172,8 +176,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
               placeholder="485120"
               value={size}
               onChange={(e) => setSize(e.target.value)}
-              className={`w-full border text-xs rounded-lg p-2.5 focus:outline-none focus:border-purple-500 ${
-                isDayMode ? 'bg-white border-slate-300 text-slate-900' : 'bg-gray-900 border-gray-700 text-white'
+              className={`w-full border text-xs rounded-xl p-2.5 focus:outline-none focus:border-purple-500 ${
+                isDayMode ? 'bg-white/80 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-700 text-white'
               }`}
             />
           </div>
@@ -187,8 +191,8 @@ export default function OtaManager({ otaStatus, isDayMode }) {
               placeholder="a1b2c3d4..."
               value={sha256}
               onChange={(e) => setSha256(e.target.value)}
-              className={`w-full border text-xs rounded-lg p-2.5 focus:outline-none focus:border-purple-500 ${
-                isDayMode ? 'bg-white border-slate-300 text-slate-900' : 'bg-gray-900 border-gray-700 text-white'
+              className={`w-full border text-xs rounded-xl p-2.5 focus:outline-none focus:border-purple-500 ${
+                isDayMode ? 'bg-white/80 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-700 text-white'
               }`}
             />
           </div>
@@ -197,10 +201,10 @@ export default function OtaManager({ otaStatus, isDayMode }) {
         <button
           type="submit"
           disabled={dispatching || !url}
-          className={`w-full text-xs font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 border ${
+          className={`w-full text-xs font-semibold py-2.5 px-4 rounded-xl backdrop-blur-md transition flex items-center justify-center gap-2 border ${
             isDayMode
               ? 'bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white border-slate-700'
-              : 'bg-gray-800 hover:bg-gray-700 disabled:opacity-50 text-white border-gray-700'
+              : 'bg-slate-800/80 hover:bg-slate-700 disabled:opacity-50 text-white border-white/10'
           }`}
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -213,4 +217,5 @@ export default function OtaManager({ otaStatus, isDayMode }) {
       </form>
     </div>
   );
+}
 }

@@ -57,20 +57,20 @@ export default function RelayCard({ relay, onToggle, onUpdateRelay, backendUrl, 
   };
 
   return (
-    <div className={`relative p-5 rounded-2xl border transition-all duration-300 shadow-lg ${
+    <div className={`relative p-5 rounded-3xl border transition-all duration-300 backdrop-blur-xl ${
       isDayMode
         ? isOn
-          ? 'bg-gradient-to-br from-blue-50 to-white border-blue-400 shadow-blue-500/10'
-          : 'bg-white border-slate-200 hover:border-slate-300 shadow-slate-200/50'
+          ? 'bg-gradient-to-br from-blue-500/15 via-white/80 to-blue-50/40 border-blue-400/50 shadow-2xl shadow-blue-500/10 ring-1 ring-blue-400/20'
+          : 'bg-white/70 border-white/80 hover:border-blue-400/40 shadow-xl shadow-slate-200/50 hover:shadow-2xl'
         : isOn
-          ? 'bg-gradient-to-br from-blue-950/40 via-gray-900 to-gray-900 border-blue-500/50 shadow-blue-500/10'
-          : 'bg-gray-900/80 border-gray-800 hover:border-gray-700'
+          ? 'bg-gradient-to-br from-blue-900/40 via-slate-900/70 to-blue-950/50 border-blue-500/50 shadow-2xl shadow-blue-500/15 ring-1 ring-blue-500/30'
+          : 'bg-slate-900/60 border-white/10 hover:border-white/20 shadow-2xl shadow-black/40 hover:bg-slate-900/80'
     }`}>
       <div className="flex items-center justify-between mb-4">
-        <div className={`p-3 rounded-xl border ${
+        <div className={`p-3 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
           isOn
-            ? 'bg-blue-500/20 text-blue-500 border-blue-500/30 ring-4 ring-blue-500/10'
-            : isDayMode ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-gray-800 text-gray-400 border-gray-700'
+            ? 'bg-blue-500/20 text-blue-500 border-blue-500/40 ring-4 ring-blue-500/15'
+            : isDayMode ? 'bg-white/60 text-slate-400 border-white/80 shadow-sm' : 'bg-slate-800/60 text-gray-400 border-white/10'
         }`}>
           <IconComponent className="w-6 h-6" />
         </div>
@@ -88,8 +88,8 @@ export default function RelayCard({ relay, onToggle, onUpdateRelay, backendUrl, 
 
           <button
             onClick={() => onToggle(relay.channel, !isOn)}
-            className={`w-14 h-8 rounded-full p-1 transition-colors duration-300 focus:outline-none ${
-              isOn ? 'bg-blue-600' : isDayMode ? 'bg-slate-300' : 'bg-gray-700'
+            className={`w-14 h-8 rounded-full p-1 transition-colors duration-300 focus:outline-none backdrop-blur-md shadow-inner ${
+              isOn ? 'bg-blue-600' : isDayMode ? 'bg-slate-300/80' : 'bg-slate-800/80'
             }`}
           >
             <div className={`w-6 h-6 rounded-full bg-white transition-transform duration-300 shadow-md ${
@@ -108,7 +108,7 @@ export default function RelayCard({ relay, onToggle, onUpdateRelay, backendUrl, 
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={`w-full border rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-blue-500 ${
-                isDayMode ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-gray-950 border-gray-700 text-white'
+                isDayMode ? 'bg-white/80 border-slate-300 text-slate-900' : 'bg-slate-950/80 border-slate-700 text-white'
               }`}
             />
           </div>
@@ -120,7 +120,7 @@ export default function RelayCard({ relay, onToggle, onUpdateRelay, backendUrl, 
                 value={iconKey}
                 onChange={(e) => setIconKey(e.target.value)}
                 className={`w-full border rounded-lg px-2 py-1 text-xs focus:outline-none ${
-                  isDayMode ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-gray-950 border-gray-700 text-gray-300'
+                  isDayMode ? 'bg-white/80 border-slate-300 text-slate-800' : 'bg-slate-950/80 border-slate-700 text-gray-300'
                 }`}
               >
                 <option value="lightbulb">💡 Light Bulb</option>

@@ -79,18 +79,22 @@ app.get('/api/push/vapid-key', (req, res) => {
 // 2. Subscribe to Web Push
 app.post('/api/push/subscribe', async (req, res) => {
   const { endpoint, keys } = req.body;
-  if (!endpoint || !keys) return res.status(400).json({ error: 'Invalid subscription' });
+  if (!endpoint || !keys || !keys.p256dh || !keys.auth) {
+    return res.status(400).json({ error: 'Invalid push subscription parameters' });
+  }
 
   try {
     const id = Date.now().toString();
     const insertSql = db.isPostgres
-      ? 'INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, user_agent) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (endpoint) DO NOTHING'
-      : 'INSERT OR IGNORE INTO push_subscriptions (id, endpoint, p256dh, auth, user_agent) VALUES ($1, $2, $3, $4, $5)';
+      ? 'INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, user_agent) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, user_agent = EXCLUDED.user_agent'
+      : 'INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, user_agent) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, user_agent = excluded.user_agent';
 
     await db.query(insertSql, [id, endpoint, keys.p256dh, keys.auth, req.headers['user-agent'] || '']);
     db.addPushSubscriptionBackup({ id, endpoint, p256dh: keys.p256dh, auth: keys.auth, user_agent: req.headers['user-agent'] || '' });
+    console.log(`[WebPush] Subscription saved/updated for endpoint: ${endpoint.slice(0, 40)}...`);
     res.json({ success: true, message: 'Push subscription saved' });
   } catch (err) {
+    console.error('[WebPush] Error saving push subscription:', err.message);
     res.status(500).json({ error: err.message });
   }
 });

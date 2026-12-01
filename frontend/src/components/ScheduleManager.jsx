@@ -152,8 +152,8 @@ export default function ScheduleManager({ backendUrl, relays = [], isDayMode }) 
   };
 
   return (
-    <div className={`border rounded-2xl p-5 shadow-xl transition-colors duration-300 ${
-      isDayMode ? 'bg-white border-slate-200' : 'bg-gray-900 border-gray-800'
+    <div className={`border rounded-3xl p-6 shadow-2xl backdrop-blur-xl transition-all duration-300 ${
+      isDayMode ? 'bg-white/70 border-white/80 shadow-slate-200/50' : 'bg-slate-900/60 border-white/10 shadow-black/50'
     }`}>
       <div className="flex items-center gap-2 mb-4">
         <Calendar className="w-5 h-5 text-blue-500" />
@@ -163,8 +163,8 @@ export default function ScheduleManager({ backendUrl, relays = [], isDayMode }) 
       </div>
 
       {/* Add New Schedule Form */}
-      <form onSubmit={handleAddSchedule} className={`grid grid-cols-1 md:grid-cols-7 gap-3 mb-6 p-4 rounded-xl border ${
-        isDayMode ? 'bg-slate-50 border-slate-200' : 'bg-gray-950/60 border-gray-800'
+      <form onSubmit={handleAddSchedule} className={`grid grid-cols-1 md:grid-cols-7 gap-3 mb-6 p-4 rounded-2xl border backdrop-blur-md ${
+        isDayMode ? 'bg-white/50 border-white/80 shadow-sm' : 'bg-slate-950/40 border-white/5 shadow-inner'
       }`}>
         <div>
           <label className={`block text-xs font-medium mb-1 ${isDayMode ? 'text-slate-500' : 'text-gray-400'}`}>

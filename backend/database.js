@@ -132,9 +132,12 @@ if (!dbClient) {
         }
         if (s.includes('PUSH_SUBSCRIPTIONS')) {
           if (params && params.length >= 4) {
-            const found = inMemorySubs.find(sub => sub.endpoint === params[1]);
-            if (!found) {
-              inMemorySubs.push({ id: params[0], endpoint: params[1], p256dh: params[2], auth: params[3] });
+            const idx = inMemorySubs.findIndex(sub => sub.endpoint === params[1]);
+            const newSub = { id: params[0], endpoint: params[1], p256dh: params[2], auth: params[3] };
+            if (idx >= 0) {
+              inMemorySubs[idx] = newSub;
+            } else {
+              inMemorySubs.push(newSub);
             }
           }
           return { rowCount: 1 };
@@ -170,10 +173,13 @@ function getPushSubscriptionsBackup() {
 function addPushSubscriptionBackup(subObj) {
   try {
     const list = getPushSubscriptionsBackup();
-    if (!list.some(s => s.endpoint === subObj.endpoint)) {
+    const existingIdx = list.findIndex(s => s.endpoint === subObj.endpoint);
+    if (existingIdx >= 0) {
+      list[existingIdx] = subObj;
+    } else {
       list.push(subObj);
-      fs.writeFileSync(subsFilePath, JSON.stringify(list, null, 2));
     }
+    fs.writeFileSync(subsFilePath, JSON.stringify(list, null, 2));
   } catch (e) {}
 }
 

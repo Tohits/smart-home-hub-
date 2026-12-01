@@ -7,15 +7,16 @@ const keysFilePath = path.join(__dirname, 'vapid_keys.json');
 
 function isValidVapidPublicKey(key) {
   if (!key || typeof key !== 'string') return false;
-  if (key.length !== 87) return false;
-  if (key.includes('+') || key.includes('/') || key.includes('=')) return false;
-  if (!key.startsWith('B')) return false;
+  const cleanKey = key.trim();
+  if (cleanKey.length !== 87) return false;
+  if (cleanKey.includes('+') || cleanKey.includes('/') || cleanKey.includes('=')) return false;
+  if (!cleanKey.startsWith('B')) return false;
   return true;
 }
 
 function getValidVapidKeys() {
-  const envPublic = process.env.VAPID_PUBLIC_KEY;
-  const envPrivate = process.env.VAPID_PRIVATE_KEY;
+  const envPublic = (process.env.VAPID_PUBLIC_KEY || '').trim();
+  const envPrivate = (process.env.VAPID_PRIVATE_KEY || '').trim();
 
   // 1. Check if Render env vars are valid 87-char keys
   if (isValidVapidPublicKey(envPublic) && envPrivate && envPrivate.length >= 40) {
@@ -26,8 +27,8 @@ function getValidVapidKeys() {
   if (fs.existsSync(keysFilePath)) {
     try {
       const data = JSON.parse(fs.readFileSync(keysFilePath, 'utf8'));
-      if (isValidVapidPublicKey(data.publicKey) && data.privateKey) {
-        return data;
+      if (data.publicKey && data.privateKey && isValidVapidPublicKey(data.publicKey.trim())) {
+        return { publicKey: data.publicKey.trim(), privateKey: data.privateKey.trim() };
       }
     } catch (e) {}
   }
@@ -107,13 +108,18 @@ async function sendNotificationToAll(title, body, icon = DEFAULT_ICON_URL, quiet
         }
       };
 
-      return webpush.sendNotification(pushSubscription, payload).catch(err => {
-        console.warn(`[WebPush] Push result status: ${err.statusCode || err.message}`);
-        if (err.statusCode === 410) {
-          db.query('DELETE FROM push_subscriptions WHERE endpoint = $1', [sub.endpoint]);
-          if (db.removePushSubscriptionBackup) db.removePushSubscriptionBackup(sub.endpoint);
-        }
-      });
+      return webpush.sendNotification(pushSubscription, payload)
+        .then(() => {
+          console.log(`[WebPush] Push sent successfully to endpoint: ${sub.endpoint.slice(0, 40)}...`);
+        })
+        .catch(err => {
+          console.warn(`[WebPush] Push result status for ${sub.endpoint.slice(0, 40)}...: ${err.statusCode || err.message}`);
+          if (err.statusCode === 410 || err.statusCode === 404 || err.statusCode === 400 || err.statusCode === 401) {
+            console.log(`[WebPush] Removing stale/expired subscription: ${sub.endpoint.slice(0, 40)}...`);
+            db.query('DELETE FROM push_subscriptions WHERE endpoint = $1', [sub.endpoint]).catch(() => {});
+            if (db.removePushSubscriptionBackup) db.removePushSubscriptionBackup(sub.endpoint);
+          }
+        });
     });
 
     await Promise.all(sendPromises);

@@ -276,129 +276,148 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen p-4 md:p-8 max-w-6xl mx-auto transition-colors duration-300 ${
-      isDayMode ? 'bg-slate-100 text-slate-900' : 'bg-[#0b0f19] text-gray-100'
+    <div className={`min-h-screen p-4 md:p-8 relative transition-colors duration-500 ${
+      isDayMode ? 'bg-gradient-to-br from-slate-100 via-blue-50/40 to-indigo-50/30 text-slate-900' : 'bg-gradient-to-br from-[#0b0f19] via-[#0e1626] to-[#121026] text-gray-100'
     }`}>
-      {/* Telemetry Header */}
-      <TelemetryHeader
-        status={deviceStatus}
-        telemetry={telemetry}
-        isConnected={isConnected}
-        onRestart={handleRebootDevice}
-        backendUrl={backendUrl}
-        onSaveBackendUrl={handleSaveBackendUrl}
-        isDayMode={isDayMode}
-        themeMode={themeMode}
-        onToggleTheme={handleCycleTheme}
-      />
+      {/* Ambient Glass Glow Orbs */}
+      <div className="fixed top-0 left-1/4 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse" />
+      <div className="fixed top-1/3 right-10 w-96 h-96 bg-purple-500/15 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="fixed bottom-10 left-10 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
-      {/* Tab Navigation */}
-      <div className={`flex items-center gap-2 mb-6 border-b pb-3 overflow-x-auto ${
-        isDayMode ? 'border-slate-200' : 'border-gray-800'
-      }`}>
-        <button
-          onClick={() => setActiveTab('dashboard')}
-          className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-xl transition ${
-            activeTab === 'dashboard'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-              : isDayMode ? 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200' : 'bg-gray-900 text-gray-400 hover:text-gray-200 hover:bg-gray-800 border border-gray-800'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4" /> Relays & Controls
-        </button>
-
-        <button
-          onClick={() => setActiveTab('automation')}
-          className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-xl transition ${
-            activeTab === 'automation'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-              : isDayMode ? 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200' : 'bg-gray-900 text-gray-400 hover:text-gray-200 hover:bg-gray-800 border border-gray-800'
-          }`}
-        >
-          <Calendar className="w-4 h-4" /> Schedules
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ota')}
-          className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-xl transition ${
-            activeTab === 'ota'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-              : isDayMode ? 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200' : 'bg-gray-900 text-gray-400 hover:text-gray-200 hover:bg-gray-800 border border-gray-800'
-          }`}
-        >
-          <DownloadCloud className="w-4 h-4" /> WAN OTA Manager
-        </button>
-
-        <button
-          onClick={() => setActiveTab('logs')}
-          className={`flex items-center gap-2 text-xs font-semibold py-2 px-4 rounded-xl transition ${
-            activeTab === 'logs'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-              : isDayMode ? 'bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200' : 'bg-gray-900 text-gray-400 hover:text-gray-200 hover:bg-gray-800 border border-gray-800'
-          }`}
-        >
-          <Activity className="w-4 h-4" /> Activity Logs
-        </button>
-      </div>
-
-      {/* Tab Content */}
-      {activeTab === 'dashboard' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {relays.map((relay) => (
-            <RelayCard
-              key={relay.id || relay.channel}
-              relay={relay}
-              onToggle={handleToggleRelay}
-              onUpdateRelay={handleUpdateRelayMetadata}
-              backendUrl={backendUrl}
-              isDayMode={isDayMode}
-            />
-          ))}
-        </div>
-      )}
-
-      {activeTab === 'automation' && (
-        <ScheduleManager
+      <div className="max-w-6xl mx-auto">
+        {/* Telemetry Header */}
+        <TelemetryHeader
+          status={deviceStatus}
+          telemetry={telemetry}
+          isConnected={isConnected}
+          onRestart={handleRebootDevice}
           backendUrl={backendUrl}
-          relays={relays}
+          onSaveBackendUrl={handleSaveBackendUrl}
           isDayMode={isDayMode}
+          themeMode={themeMode}
+          onToggleTheme={handleCycleTheme}
         />
-      )}
 
-      {activeTab === 'ota' && (
-        <OtaManager
-          otaStatus={otaStatus}
-          isDayMode={isDayMode}
-        />
-      )}
-
-      {activeTab === 'logs' && (
-        <div className={`border rounded-2xl p-5 shadow-xl ${
-          isDayMode ? 'bg-white border-slate-200' : 'bg-gray-900 border-gray-800'
+        {/* Tab Navigation */}
+        <div className={`flex items-center gap-2 mb-6 pb-2 overflow-x-auto border-b ${
+          isDayMode ? 'border-slate-200/80' : 'border-white/10'
         }`}>
-          <h2 className={`text-lg font-semibold mb-4 ${isDayMode ? 'text-slate-900' : 'text-white'}`}>
-            Activity Logs
-          </h2>
-          <div className="space-y-2">
-            {logs.length === 0 ? (
-              <p className={`text-xs py-4 text-center ${isDayMode ? 'text-slate-400' : 'text-gray-500'}`}>No logs recorded yet.</p>
-            ) : (
-              logs.map((log) => (
-                <div key={log.id} className={`p-3 rounded-xl border flex items-center justify-between text-xs ${
-                  isDayMode ? 'bg-slate-50 border-slate-200' : 'bg-gray-950/40 border-gray-800/60'
-                }`}>
-                  <div>
-                    <span className="font-semibold text-blue-500">[{log.event_type}]</span> {log.details}
-                  </div>
-                  <span className={isDayMode ? 'text-slate-400 font-medium text-[11px] whitespace-nowrap pl-2' : 'text-gray-500 font-medium text-[11px] whitespace-nowrap pl-2'}>
-                    {formatLogDateTime(log.created_at)}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className={`flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-xl backdrop-blur-md transition-all duration-300 ${
+              activeTab === 'dashboard'
+                ? 'bg-blue-600/90 text-white shadow-lg shadow-blue-600/30 border border-blue-400/30 ring-2 ring-blue-500/20'
+                : isDayMode
+                  ? 'bg-white/60 hover:bg-white/90 text-slate-700 border border-white/80 shadow-sm'
+                  : 'bg-slate-900/60 hover:bg-slate-800/80 text-gray-300 border border-white/10 shadow-md'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4" /> Relays & Controls
+          </button>
+
+          <button
+            onClick={() => setActiveTab('automation')}
+            className={`flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-xl backdrop-blur-md transition-all duration-300 ${
+              activeTab === 'automation'
+                ? 'bg-blue-600/90 text-white shadow-lg shadow-blue-600/30 border border-blue-400/30 ring-2 ring-blue-500/20'
+                : isDayMode
+                  ? 'bg-white/60 hover:bg-white/90 text-slate-700 border border-white/80 shadow-sm'
+                  : 'bg-slate-900/60 hover:bg-slate-800/80 text-gray-300 border border-white/10 shadow-md'
+            }`}
+          >
+            <Calendar className="w-4 h-4" /> Schedules
+          </button>
+
+          <button
+            onClick={() => setActiveTab('ota')}
+            className={`flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-xl backdrop-blur-md transition-all duration-300 ${
+              activeTab === 'ota'
+                ? 'bg-blue-600/90 text-white shadow-lg shadow-blue-600/30 border border-blue-400/30 ring-2 ring-blue-500/20'
+                : isDayMode
+                  ? 'bg-white/60 hover:bg-white/90 text-slate-700 border border-white/80 shadow-sm'
+                  : 'bg-slate-900/60 hover:bg-slate-800/80 text-gray-300 border border-white/10 shadow-md'
+            }`}
+          >
+            <DownloadCloud className="w-4 h-4" /> WAN OTA Manager
+          </button>
+
+          <button
+            onClick={() => setActiveTab('logs')}
+            className={`flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-xl backdrop-blur-md transition-all duration-300 ${
+              activeTab === 'logs'
+                ? 'bg-blue-600/90 text-white shadow-lg shadow-blue-600/30 border border-blue-400/30 ring-2 ring-blue-500/20'
+                : isDayMode
+                  ? 'bg-white/60 hover:bg-white/90 text-slate-700 border border-white/80 shadow-sm'
+                  : 'bg-slate-900/60 hover:bg-slate-800/80 text-gray-300 border border-white/10 shadow-md'
+            }`}
+          >
+            <Activity className="w-4 h-4" /> Activity Logs
+          </button>
         </div>
-      )}
+
+        {/* Tab Content */}
+        {activeTab === 'dashboard' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {relays.map((relay) => (
+              <RelayCard
+                key={relay.id || relay.channel}
+                relay={relay}
+                onToggle={handleToggleRelay}
+                onUpdateRelay={handleUpdateRelayMetadata}
+                backendUrl={backendUrl}
+                isDayMode={isDayMode}
+              />
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'automation' && (
+          <ScheduleManager
+            backendUrl={backendUrl}
+            relays={relays}
+            isDayMode={isDayMode}
+          />
+        )}
+
+        {activeTab === 'ota' && (
+          <OtaManager
+            otaStatus={otaStatus}
+            isDayMode={isDayMode}
+            backendUrl={backendUrl}
+          />
+        )}
+
+        {activeTab === 'logs' && (
+          <div className={`border rounded-2xl p-6 shadow-2xl backdrop-blur-xl transition-all duration-300 ${
+            isDayMode
+              ? 'bg-white/70 border-white/80 shadow-slate-200/50'
+              : 'bg-slate-900/60 border-white/10 shadow-black/50'
+          }`}>
+            <h2 className={`text-lg font-semibold mb-4 ${isDayMode ? 'text-slate-900' : 'text-white'}`}>
+              Activity Logs
+            </h2>
+            <div className="space-y-2">
+              {logs.length === 0 ? (
+                <p className={`text-xs py-4 text-center ${isDayMode ? 'text-slate-400' : 'text-gray-500'}`}>No logs recorded yet.</p>
+              ) : (
+                logs.map((log) => (
+                  <div key={log.id} className={`p-3 rounded-xl border backdrop-blur-md flex items-center justify-between text-xs transition ${
+                    isDayMode ? 'bg-white/50 border-white/80 shadow-sm' : 'bg-slate-950/40 border-white/5 shadow-inner'
+                  }`}>
+                    <div>
+                      <span className="font-semibold text-blue-500">[{log.event_type}]</span> {log.details}
+                    </div>
+                    <span className={isDayMode ? 'text-slate-400 font-medium text-[11px] whitespace-nowrap pl-2' : 'text-gray-500 font-medium text-[11px] whitespace-nowrap pl-2'}>
+                      {formatLogDateTime(log.created_at)}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
+}
 }
